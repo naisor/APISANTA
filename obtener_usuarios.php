@@ -1,31 +1,14 @@
 <?php
-$servername = "bojp7d3fjozselwgiclc-mysql.services.clever-cloud.com"; // Cambiar si no es localhost este es Clever Cloud
-$username = "uqqduhwebgsszseg";
-$password = "yZ5eOuMuI5BXHZ3wt4GK";
-$dbname = "bojp7d3fjozselwgiclc";
+require_once __DIR__ . '/db.php';
 
-// Crear la conexión
-$conn = new mysqli($servername, $username, $password, $dbname);
-
-// Verificar la conexión
-if ($conn->connect_error) {
-    die("Conexión fallida: " . $conn->connect_error);
-}
-
-// Obtener los usuarios con saldo mayor a 0
-$sql = "SELECT nombre FROM snaisor WHERE saldo >= 0";
-$result = $conn->query($sql);
+$conn = crearConexion();
+$result = $conn->query("SELECT nombre FROM snaisor WHERE saldo >= 0 ORDER BY id");
 
 $usuarios = array();
-if ($result->num_rows > 0) {
-    while($row = $result->fetch_assoc()) {
-        $usuarios[] = $row['nombre'];
-    }
+while ($row = $result->fetch_assoc()) {
+    $usuarios[] = $row['nombre'];
 }
-
 $conn->close();
 
-// Enviar el resultado en formato JSON
-header('Content-Type: application/json');
-echo json_encode($usuarios);
-?>
+header('Content-Type: application/json; charset=utf-8');
+echo json_encode($usuarios, JSON_UNESCAPED_UNICODE);

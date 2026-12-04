@@ -1,32 +1,32 @@
 <?php
-$servername = "bojp7d3fjozselwgiclc-mysql.services.clever-cloud.com"; // Cambiar si no es localhost
-$username = "uqqduhwebgsszseg";
-$password = "yZ5eOuMuI5BXHZ3wt4GK";
-$dbname = "bojp7d3fjozselwgiclc";
+require_once __DIR__ . '/db.php';
 
-// Crear la conexión
-$conn = new mysqli($servername, $username, $password, $dbname);
+$conn = crearConexion();
 
-// Verificar la conexión
-if ($conn->connect_error) {
-    die("Conexión fallida: " . $conn->connect_error);
+$usuarioId = isset($_GET['usuario_id']) ? (int)$_GET['usuario_id'] : null;
+$usuario = isset($_GET['usuario']) ? trim((string)$_GET['usuario']) : null;
+
+if ($usuarioId !== null) {
+    $stmt = $conn->prepare("SELECT saldo, anio FROM snaisor WHERE id = ?");
+    $stmt->bind_param("i", $usuarioId);
+} elseif ($usuario !== null) {
+    $stmt = $conn->prepare("SELECT saldo, anio FROM snaisor WHERE nombre = ?");
+    $stmt->bind_param("s", $usuario);
+} else {
+    fallar('Falta usuario o usuario_id');
 }
 
-// Obtener el nombre del usuario desde la URL
-$usuario = $_GET['usuario'];
-
-// Consultar el saldo
-$sql = "SELECT saldo FROM snaisor WHERE nombre = ?";
-$stmt = $conn->prepare($sql);
-$stmt->bind_param("s", $usuario);
 $stmt->execute();
-$stmt->bind_result($saldo);
-$stmt->fetch();
-
+$stmt->bind_result($saldo, $anio);
+if (!$stmt->fetch()) {
+    $stmt->close();
+    $conn->close();
+    fallar('Usuario no encontrado', 404);
+}
 $stmt->close();
 $conn->close();
 
-// Enviar el saldo en formato JSON
-header('Content-Type: application/json');
-echo json_encode(array('saldo' => $saldo));
-?>
+responder(array(
+    'saldo' => (float)$saldo,
+    'anio' => (int)$anio
+));
