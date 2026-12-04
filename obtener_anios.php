@@ -23,7 +23,10 @@ $stmt->close();
 $conn->close();
 
 $actual = (int)date('Y');
-if (!in_array($actual, $anios, true)) $anios[] = $actual;
+// Incluir un rango amplio para que el usuario pueda elegir cualquier año,
+// no solo los que ya tienen movimientos guardados.
+for ($y = $actual - 10; $y <= $actual + 2; $y++) $anios[] = $y;
+$anios = array_values(array_unique($anios));
 sort($anios);
 
 responder($anios);
